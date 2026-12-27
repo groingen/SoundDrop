@@ -218,8 +218,8 @@ test('playlist queue integration', async (t) => {
     assert.equal(result.ok, true, JSON.stringify(result));
   };
   try {
-    await import('../background.js');
-    await import('../offscreen.js');
+    await import('../extension/background.js');
+    await import('../extension/workers/offscreen.js');
     await t.test(
       'all tracks, stubs and duplicate entries save sequentially in one folder',
       async () => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveQualities, watchFormats } from '../youtube-core.js';
+import { resolveQualities, watchFormats } from '../extension/api/youtube-core.js';
 
 const watchChoices = (response, id) => resolveQualities(watchFormats(response, id));
 const id = '12345678901';

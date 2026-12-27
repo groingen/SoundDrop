@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runJob } from '../queue/job.js';
-import { overallPercent } from '../queue/progress.js';
+import { runJob } from '../extension/api/queue.js';
+import { overallPercent } from '../extension/api/queue.js';
 
 test('половина второго трека из трёх даёт 50% всей очереди', () => {
   assert.equal(overallPercent(1, 3, 50), 50);

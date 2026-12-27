@@ -1,16 +1,16 @@
-# SoundDrop 1.5.0
+# SoundDrop 1.5.1
 
 Расширение для Chrome, которое сохраняет треки и плейлисты SoundCloud в MP3 или M4A, а также видео YouTube и Rutube со звуком. Можно выбрать папку, следить за прогрессом и отменить загрузку.
 
 **Go · WebAssembly · JavaScript · Chrome Manifest V3**
 
-В версии 1.5.0 исходники бэкенда входят в репозиторий. Go управляет сетевыми запросами, очередью и обработкой медиа прямо в браузере. Интерфейс написан на JavaScript. Отдельный сервер не нужен.
+Исходники бэкенда входят в репозиторий. Go управляет сетевыми запросами, очередью и обработкой медиа прямо в браузере. Интерфейс написан на JavaScript. Отдельный сервер не нужен.
 
 ## Установка
 
 1. [Скачайте ZIP из ветки main](https://github.com/groingen/SoundDrop/archive/refs/heads/main.zip) и распакуйте в постоянную папку.
 2. Откройте `chrome://extensions` в Chrome 116 или новее и включите **Режим разработчика**.
-3. Нажмите **Загрузить распакованное расширение** и выберите папку, в которой видны `manifest.json`, `sounddrop.wasm` и каталог `logic`.
+3. Нажмите **Загрузить распакованное расширение** и выберите папку, в которой видны `manifest.json`, `backend` и `frontend`.
 4. Закрепите SoundDrop через меню расширений. После установки оставьте папку на месте.
 
 Для установки Go и Node.js не требуются. Если Chrome пишет, что манифест отсутствует, откройте распакованную папку на уровень глубже и выберите каталог с [manifest.json](manifest.json).
@@ -31,6 +31,17 @@
 | YouTube | До 3 ГБ суммарно для входных дорожек. Для прямых потоков свыше 450 МиБ потребуется выбрать файл на диске. |
 | Rutube | До 2 ГБ на выходной MP4. После начала записи расширение не переключается на другое зеркало, чтобы не смешать два файла. |
 
+## Структура проекта
+
+| Папка | Содержимое |
+| --- | --- |
+| [backend](backend/) | Исходники Go и модульные тесты |
+| [frontend](frontend/) | Страницы расширения, стили, JavaScript и иконки |
+| [extension](extension/) | Обработчики Chrome, воркеры, адаптеры и готовый [модуль WebAssembly](extension/runtime/sounddrop.wasm) |
+| [scripts](scripts/) | Сценарии сборки и проверки |
+| [tests](tests/) | Проверки интеграции и структуры пакета |
+| [vendor](vendor/) | Сторонние библиотеки и лицензии |
+
 ## Как устроена загрузка
 
 ```mermaid
@@ -44,16 +55,16 @@ flowchart TD
   Media --> Save[Запись через Chrome]
 ```
 
-Начните с метода `process` в [logic/job.go](logic/job.go). Он обрабатывает плейлист по порядку и считает трек сохранённым после подтверждения записи. Если второй трек недоступен, третий сохраняет номер 03. Внутри одного трека до трёх фрагментов HLS загружаются параллельно. Каждый фрагмент занимает своё место по индексу из плейлиста.
+Начните с метода `process` в [backend/job.go](backend/job.go). Он обрабатывает плейлист по порядку и считает трек сохранённым после подтверждения записи. Если второй трек недоступен, третий сохраняет номер 03. Внутри одного трека до трёх фрагментов HLS загружаются параллельно. Каждый фрагмент занимает своё место по индексу из плейлиста.
 
 | Часть проекта | Код |
 | --- | --- |
-| Фоновые команды Chrome, очередь и прогресс | [background.go](logic/background.go), [job.go](logic/job.go), [progress.go](logic/progress.go) |
-| Сетевые запросы, каталог и аудио SoundCloud | [network.go](logic/network.go), [catalog.go](logic/catalog.go), [audio.go](logic/audio.go) |
-| Проверка ссылок, разбор HLS и выбор качества | [links.go](logic/links.go), [playlist.go](logic/playlist.go), [quality.go](logic/quality.go) |
-| Работа с видео | [youtube.go](logic/youtube.go), [video.go](logic/video.go), [rutube.go](logic/rutube.go) |
-| Обработка медиа, имена файлов и теги | [media.go](logic/media.go), [workers.go](logic/workers.go), [files.go](logic/files.go) |
-| Интерфейс и связь с браузером | [popup.js](popup.js), [bridge.js](bridge.js), [browser](browser/) |
+| Фоновые команды Chrome, очередь и прогресс | [background.go](backend/background.go), [job.go](backend/job.go), [progress.go](backend/progress.go) |
+| Сетевые запросы, каталог и аудио SoundCloud | [network.go](backend/network.go), [catalog.go](backend/catalog.go), [audio.go](backend/audio.go) |
+| Проверка ссылок, разбор HLS и выбор качества | [links.go](backend/links.go), [playlist.go](backend/playlist.go), [quality.go](backend/quality.go) |
+| Работа с видео | [youtube.go](backend/youtube.go), [video.go](backend/video.go), [rutube.go](backend/rutube.go) |
+| Обработка медиа, имена файлов и теги | [media.go](backend/media.go), [workers.go](backend/workers.go), [files.go](backend/files.go) |
+| Интерфейс и связь с браузером | [popup.html](frontend/popup.html), [bridge.js](extension/runtime/bridge.js), [browser](extension/browser/) |
 
 Страницы и фоновые обработчики запускают отдельные экземпляры WebAssembly. Скрытый документ Chrome позволяет продолжать работу с плейлистом после закрытия всплывающего окна. JavaScript регистрирует события браузера, работает с DOM плеера и связывает Go с медиабиблиотеками.
 
@@ -63,19 +74,19 @@ flowchart TD
 
 ```sh
 # Пересобрать sounddrop.wasm и скопировать совместимый wasm_exec.js
-sh build.sh
+sh scripts/build.sh
 
 # Пересобрать проект и запустить go vet, тесты Go и Node.js
-sh check.sh
+sh scripts/check.sh
 
 # Проверить только готовую сборку
 node --test tests/*.mjs
 ```
 
-[Тесты Go](logic/backend_test.go) проверяют диапазоны байтов, имена файлов, заголовки ID3 и преобразование звука. [Интеграционные тесты](tests/) используют реальный модуль WebAssembly и локальные имитации сетевых ответов и API Chrome. Они проверяют в том числе отмену, порядок фрагментов и откат при ошибках записи.
+[Тесты Go](backend/backend_test.go) проверяют диапазоны байтов, имена файлов, заголовки ID3 и преобразование звука. [Интеграционные тесты](tests/) используют реальный модуль WebAssembly и локальные имитации сетевых ответов и API Chrome. Они проверяют в том числе отмену, порядок фрагментов и откат при ошибках записи.
 
-Для версии 1.5.0 локально прошли 6 тестов Go и 66 тестов Node.js. Установка в Chrome и загрузка с действующих сайтов в эту проверку не входили.
+Для версии 1.5.1 локально прошли 6 тестов Go и 68 тестов Node.js. Установка в Chrome и загрузка с действующих сайтов в эту проверку не входили.
 
 ## Лицензии
 
-[MIT](LICENSE) · [Лицензия Go](LICENSE-Go) · [Сторонние библиотеки и их лицензии](vendor/)
+[MIT](LICENSE) · [Лицензия Go](extension/runtime/LICENSE-Go) · [Сторонние библиотеки и их лицензии](vendor/)

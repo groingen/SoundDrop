@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { streamVideo } from '../youtube-disk.js';
+import { streamVideo } from '../extension/browser/youtube-disk.js';
 
 test('3 GB in consecutive bounded ranges, including the final partial range', async () => {
   const block = new Uint8Array(4 * 1024 * 1024);

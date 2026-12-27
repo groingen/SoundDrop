@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ready, call } from '../bridge.js';
+import { ready, call } from '../extension/runtime/bridge.js';
 
 await ready;
 

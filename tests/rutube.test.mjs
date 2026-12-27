@@ -5,8 +5,8 @@ import {
   rutubeURL,
   rutubeVariants,
   checkRutubeManifest,
-} from '../rutube-core.js';
-import { diskTarget, RutubeSizeError } from '../rutube-media.js';
+} from '../extension/api/rutube.js';
+import { diskTarget, RutubeSizeError } from '../extension/browser/rutube-media.js';
 
 const id = 'c65b465ad0c98c89f3b25cb03dcc87c6';
 const base = 'https://bl.rutube.ru/route/master.m3u8';

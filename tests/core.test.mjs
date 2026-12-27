@@ -12,7 +12,7 @@ import {
   safeName,
   downloadPath,
   validDownloadPath,
-} from '../core.js';
+} from '../extension/api/core.js';
 
 test('track links are canonicalized and tracking parameters removed', () => {
   assert.equal(

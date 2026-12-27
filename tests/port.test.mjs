@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { safeName, parsePlaylist, downloadPath } from '../core.js';
-import { runJob } from '../queue/job.js';
-import { qualityOptions } from '../youtube-core.js';
+import { safeName, parsePlaylist, downloadPath } from '../extension/api/core.js';
+import { runJob } from '../extension/api/queue.js';
+import { qualityOptions } from '../extension/api/youtube-core.js';
 
 test('граница в 96 байт не обрезает часть эмодзи', () => {
   const title = 'я'.repeat(47);

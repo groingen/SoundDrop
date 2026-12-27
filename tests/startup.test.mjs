@@ -21,8 +21,8 @@ test('первое сообщение ждёт запуска Go, обработ
     await waiting;
     return original(...args);
   });
-  await import('../background.js');
-  await import('../offscreen.js');
+  await import('../extension/background.js');
+  await import('../extension/workers/offscreen.js');
   assert.equal(handlers.length, 2);
   assert.equal(globalThis.soundDrop, undefined);
   const response = new Promise(resolve => {

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { call, ready } from '../bridge.js';
-import { fetchAudio, request } from '../core.js';
-import { writeTrack } from '../folder-storage.js';
-import { tagMP3 } from '../audio-metadata.js';
+import { call, ready } from '../extension/runtime/bridge.js';
+import { fetchAudio, request } from '../extension/api/core.js';
+import { writeTrack } from '../extension/api/files.js';
+import { tagMP3 } from '../extension/api/files.js';
 await ready;
 
 const signal = () => new AbortController().signal;

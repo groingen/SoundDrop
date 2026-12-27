@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { youtubeId, youtubeURL, trustedYoutubeURL, qualityOptions } from '../youtube-core.js';
+import { youtubeId, youtubeURL, trustedYoutubeURL, qualityOptions } from '../extension/api/youtube-core.js';
 const video = (height, itag, mime = 'video/mp4; codecs="avc1"') => ({
   height,
   itag,
@@ -87,7 +87,7 @@ test('silent, encrypted and cipher-only streams are not offered as downloadable'
 });
 
 test('recover adaptive HD and audio sizes from clen and HEAD', async (t) => {
-  const { resolveQualities } = await import('../youtube-core.js');
+  const { resolveQualities } = await import('../extension/api/youtube-core.js');
   const low = { ...video(360, 18), has_audio: true };
   const hd = {
     ...video(1080, 137),
@@ -113,7 +113,7 @@ test('use the audio track from 360p when there is no separate sound', () => {
   assert.equal(hd.bytes, 2000);
 });
 test('player-only levels never masquerade as downloads', async () => {
-  const { qualityMenu } = await import('../youtube-core.js');
+  const { qualityMenu } = await import('../extension/api/youtube-core.js');
   const rows = qualityMenu(qualityOptions([video(360, 18), audio]), [1080, 720, 360, 720, 0]);
   assert.deepEqual(
     rows.map((r) => r.height),
@@ -126,7 +126,7 @@ test('player-only levels never masquerade as downloads', async () => {
 });
 
 test('1080p with no HEAD support uses the full Content-Range size', async (t) => {
-  const { resolveQualities } = await import('../youtube-core.js');
+  const { resolveQualities } = await import('../extension/api/youtube-core.js');
   const hd = { ...video(1080, 137), content_length: null };
   t.mock.method(globalThis, 'fetch', async (_, opts) => {
     if (opts.method === 'HEAD') return new Response(null, { status: 405 });
@@ -140,7 +140,7 @@ test('1080p with no HEAD support uses the full Content-Range size', async (t) =>
 });
 
 test('verified 1080p playback works with only 360p direct or no direct files', async () => {
-  const { qualityMenu } = await import('../youtube-core.js');
+  const { qualityMenu } = await import('../extension/api/youtube-core.js');
   const low = qualityOptions([{ ...video(360, 18), has_audio: true }]);
   for (const direct of [low, []]) {
     const [hd, other] = qualityMenu(direct, [1080, 720], true);
