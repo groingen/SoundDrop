@@ -3,7 +3,7 @@ import { showPreview } from './preview.js';
 import { safeName } from './core.js';
 import { folderSetting } from './folder-storage.js';
 import { inspectRutube, rutubeURL } from './rutube-core.js';
-import { saveRutubeVideo } from './rutube-media.js';
+import { saveRutubeFile } from './rutube-media.js';
 
 const showOptions = setupQuality();
 const element = (id) => document.getElementById(id);
@@ -84,7 +84,6 @@ async function saveVideo() {
   setError();
   setBusy(true, false);
   bar.hidden = true;
-  let writer;
   try {
     const handle = await showSaveFilePicker({
       suggestedName: name,
@@ -93,15 +92,14 @@ async function saveVideo() {
       types: [{ description: 'Видео MP4', accept: { 'video/mp4': ['.mp4'] } }],
       excludeAcceptAllOption: true,
     });
-    writer = await handle.createWritable();
     setBusy(true);
     status.textContent = 'Подключаюсь к видеопотоку…';
     bar.hidden = false;
     bar.removeAttribute('value');
-    const bytes = await saveRutubeVideo(
+    const bytes = await saveRutubeFile(
       variant,
       current.title,
-      writer,
+      handle,
       controller.signal,
       (fraction, written) => {
         const percent = Math.max(0, Math.min(99, Math.floor(fraction * 100)));
@@ -111,12 +109,9 @@ async function saveVideo() {
     );
     controller.signal.throwIfAborted();
     setBusy(true, false);
-    await writer.close();
-    writer = null;
     bar.value = 100;
     status.textContent = `Сохранено «${handle.name}» · ${sizeText(bytes)}`;
   } catch (error) {
-    if (writer) await writer.abort().catch(() => {});
     bar.hidden = true;
     status.textContent =
       controller.signal.aborted || error.name === 'AbortError' ? 'Сохранение отменено.' : '';

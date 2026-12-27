@@ -1,3 +1,4 @@
+import { call } from './bridge.js';
 import { setupQuality } from './quality.js';
 import { showPreview } from './preview.js';
 import { MEMORY_THRESHOLD, youtubeURL, youtubeId } from './youtube-core.js';
@@ -73,26 +74,13 @@ chrome.downloads.onChanged.addListener((d) => {
 });
 
 async function relayRequest(message, sender) {
-  const { id, videoId, body, headers } = message;
   try {
-    const response = await chrome.runtime.sendMessage(
-      message.mediaURL
-        ? { type: 'YOUTUBE_MEDIA_PROXY', videoId, url: message.mediaURL, range: message.range }
-        : { type: 'YOUTUBE_PLAYER_PROXY', videoId, body, headers },
-    );
-    if (worker !== sender || !busy) return;
-    sender.postMessage({
-      type: 'proxy-result',
-      id,
-      ...(response?.ok
-        ? { status: response.status, body: response.body, data: response.data }
-        : { error: response?.error || 'YouTube не ответил.' }),
-    });
-  } catch (e) {
-    if (worker !== sender) return;
-    sender.postMessage({ type: 'proxy-result', id, error: e.message });
+    const response = await call('relay', message);
+    if (worker === sender && busy) sender.postMessage(response);
+  } catch (error) {
+    if (worker === sender)
+      sender.postMessage({ type: 'proxy-result', id: message.id, error: error.message });
   }
-  return;
 }
 
 function renderChoices(message) {
@@ -117,16 +105,8 @@ async function saveVideo(message) {
     blobURL = URL.createObjectURL(message.blob);
     element('yt-status').textContent = 'Сохраняю видео…';
     element('yt-bar').value = 100;
-    const newId = await chrome.downloads.download({
-      url: blobURL,
-      filename: `SoundDrop/YouTube/${safeName(message.title, 'YouTube')} — ${message.height}p.${message.ext}`,
-      saveAs: false,
-      conflictAction: 'uniquify',
-    });
-    if (ticket !== requestVersion) {
-      await chrome.downloads.cancel(newId).catch(() => {});
-      return;
-    }
+    const newId = await call('saveVideo', message, blobURL, () => ticket === requestVersion);
+    if (newId === null) return;
     downloadId = newId;
     const [item] = await chrome.downloads.search({ id: downloadId });
     if (item && item.state !== 'in_progress')

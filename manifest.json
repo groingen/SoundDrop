@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SoundDrop Go — SoundCloud, YouTube и Rutube",
-  "version": "1.4.4",
+  "version": "1.5.0",
   "description": "Треки и плейлисты SoundCloud, видео YouTube и Rutube со звуком и выбором качества.",
   "minimum_chrome_version": "116",
   "permissions": [

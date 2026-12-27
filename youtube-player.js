@@ -1,4 +1,4 @@
-import { MAX_MEDIA_BYTES } from './youtube-core.js';
+import { call } from './bridge.js';
 import { streamVideo } from './youtube-disk.js';
 
 // Runs only in the temporary tab created for this download.
@@ -92,91 +92,14 @@ async function nextBlock(id, quality) {
   return result;
 }
 
-export async function downloadPlayer(id, height, signal, progress) {
-  signal.throwIfAborted();
-  if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || height !== 1080) throw Error('Неверные параметры ролика.');
-  const quality = 'hd1080';
-  const home = await chrome.tabs.getCurrent();
-  const tab = await chrome.tabs.create({
-    url: 'https://www.youtube.com/watch?v=' + id + '&t=1s',
-    active: false,
+// Только эти две функции исполняются в контексте веб-страницы.
+export const downloadPlayer = (id, height, signal, progress) =>
+  call('player', id, height, signal, progress, {
+    startPlayer,
+    nextBlock,
+    stream: (choice, write) => streamVideo(choice, read, write),
   });
-  const close = () => chrome.tabs.remove(tab.id).catch(() => {});
-  signal.addEventListener('abort', close, { once: true });
-  window.addEventListener('pagehide', close);
-  const chunks = { video: [], audio: [] };
-  let duration,
-    total = 0;
-  async function run(func) {
-    signal.throwIfAborted();
-    const [page] = await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      world: 'MAIN',
-      func,
-      args: [id, quality, MAX_MEDIA_BYTES],
-    });
-    return page.result;
-  }
-  try {
-    await chrome.tabs.update(tab.id, { muted: true });
-    let started = false,
-      last = Date.now(),
-      end = 0;
-    for (;;) {
-      await new Promise((resolve) => setTimeout(resolve, 350));
-      if (Date.now() - last > 120000) throw Error('Плеер не загрузил следующий фрагмент.');
-      if (!started) {
-        if ((await chrome.tabs.get(tab.id)).status !== 'complete' || !(await run(startPlayer)))
-          continue;
-        started = true;
-        await chrome.tabs.update(tab.id, { active: true });
-        continue;
-      }
-      const block = await run(nextBlock);
-      if (!block || block.error) throw Error(block?.error || 'Плеер остановлен.');
-      for (const kind of ['video', 'audio']) {
-        if (!block[kind]) continue;
-        const bytes = Uint8Array.fromBase64
-          ? Uint8Array.fromBase64(block[kind])
-          : Uint8Array.from(atob(block[kind]), (c) => c.charCodeAt(0));
-        total += bytes.length;
-        if (total > MAX_MEDIA_BYTES) throw Error('Лимит YouTube — 3 ГБ.');
-        chunks[kind].push(new Blob([bytes]));
-      }
-      if (block.end > end) {
-        if (!end && (await chrome.tabs.get(tab.id)).active)
-          await chrome.tabs.update(home.id, { active: true });
-        end = block.end;
-        duration = block.duration;
-        last = Date.now();
-        progress(
-          'Загружаю ' + height + 'p со звуком · ' + Math.round(total / 1e6) + ' МБ',
-          (end / duration) * 85,
-        );
-      }
-      if (block.done) break;
-    }
-  } finally {
-    signal.removeEventListener('abort', close);
-    window.removeEventListener('pagehide', close);
-    await close();
-  }
-  progress('Собираю MP4…', 86);
-  const track = (parts) => {
-    const blob = new Blob(parts);
-    return { blob, content_length: blob.size };
-  };
-  const output = [];
-  let written = 0;
-  await streamVideo(
-    { video: track(chunks.video), audio: track(chunks.audio), height, duration },
-    async (f, start, end) => new Uint8Array(await f.blob.slice(start, end + 1).arrayBuffer()),
-    (bytes) => {
-      signal.throwIfAborted();
-      written += bytes.length;
-      if (written > MAX_MEDIA_BYTES) throw Error('Лимит YouTube — 3 ГБ.');
-      output.push(new Blob([bytes]));
-    },
-  );
-  return new Blob(output, { type: 'video/mp4' });
+
+async function read(track, start, end) {
+  return new Uint8Array(await track.blob.slice(start, end + 1).arrayBuffer());
 }
