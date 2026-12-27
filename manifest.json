@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "SoundDrop Go — SoundCloud, YouTube и Rutube",
+  "version": "1.4.4",
+  "description": "Треки и плейлисты SoundCloud, видео YouTube и Rutube со звуком и выбором качества.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "downloads",
+    "storage",
+    "offscreen",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://soundcloud.com/*",
+    "https://*.soundcloud.com/*",
+    "https://*.sndcdn.com/*",
+    "https://*.sndcdn.net/*",
+    "https://*.soundcloud.cloud/*",
+    "https://soundcloud.app.goo.gl/*",
+    "https://www.youtube.com/*",
+    "https://youtubei.googleapis.com/*",
+    "https://*.googlevideo.com/*",
+    "https://*.rutube.ru/*",
+    "https://*.rtbcdn.ru/*",
+    "https://*.rutubelist.ru/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SoundDrop",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; worker-src 'self'"
+  }
+}

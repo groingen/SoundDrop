@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SoundDrop · Rutube</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="youtube.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="icons/48.png" width="32" height="32" alt="" />sounddrop</div>
+    </header>
+    <main>
+      <h1>Rutube</h1>
+      <form id="rt-form" novalidate>
+        <label for="rt-url">Ссылка на видео</label>
+        <div class="input-wrap">
+          <input id="rt-url" type="url" placeholder="https://rutube.ru/video/…" required />
+        </div>
+        <button class="primary" id="inspect" type="submit">Проверить ссылку</button>
+      </form>
+      <section id="formats" hidden>
+        <img id="preview" referrerpolicy="no-referrer" alt="" hidden />
+        <h2 id="rt-title"></h2>
+        <label for="quality">Качество видео со звуком</label>
+        <div class="quality-box">
+          <button type="button" id="quality" aria-expanded="false" aria-controls="quality-list">
+            <span></span>
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M10 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div id="quality-list" role="group" aria-label="Качество видео" hidden></div>
+        </div>
+        <p id="size"></p>
+        <button id="rt-download" type="button" class="primary">Скачать MP4 ↓</button>
+      </section>
+      <section id="progress" hidden aria-live="polite">
+        <p id="rt-status"></p>
+        <progress id="rt-bar" max="100" aria-label="Прогресс загрузки"></progress>
+        <button id="rt-cancel" type="button">Отменить</button>
+      </section>
+      <p id="rt-error" role="alert" hidden></p>
+    </main>
+    <script type="module" src="rutube-page.js"></script>
+    <script type="module" src="glass.js"></script>
+  </body>
+</html>

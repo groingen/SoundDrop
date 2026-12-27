@@ -1,0 +1,128 @@
+body {
+  width: min(580px, 100%);
+  margin: 0 auto;
+  padding-top: clamp(24px, 8vh, 100px);
+  background-size: 100% 100%;
+}
+main {
+  padding: clamp(18px, 5vw, 36px);
+}
+h1 {
+  font-size: 34px;
+}
+p {
+  margin: 15px 0;
+}
+.folder-note {
+  font-size: 13px;
+  margin: 22px 0 0;
+}
+#formats #preview {
+  float: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  margin: 0;
+}
+#formats h2 {
+  margin-bottom: 20px;
+}
+#progress p {
+  margin: 0;
+}
+#size {
+  margin-bottom: 0;
+}
+kbd,
+code {
+  background: #ffffff20;
+  border-radius: 6px;
+  padding: 3px;
+}
+.quality-box {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid #fff4;
+  background: linear-gradient(150deg, #ffffff18, transparent 58%), #08080890;
+  box-shadow:
+    inset 0 1px 2px #fff4,
+    inset 0 -2px 6px #0005,
+    0 6px 12px #0002;
+  padding: 5px;
+}
+.quality-box button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  backdrop-filter: none;
+  font-size: 15px;
+  text-align: left;
+  width: 100%;
+  height: 44px;
+  border-radius: 15px;
+  padding: 0 12px;
+}
+.quality-box button:focus-visible {
+  outline-offset: -2px;
+}
+#quality {
+  padding-right: 6px;
+}
+#quality svg {
+  border-radius: 50%;
+  background: linear-gradient(150deg, #ffffff59, #ffffff0a 70%);
+  box-shadow:
+    inset 0 1px 2px #fffa,
+    inset 0 -1px 2px #fff4,
+    0 3px 6px #0007;
+  transition: transform 0.32s ease;
+}
+#quality[aria-expanded='true'] {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  z-index: 1;
+  width: 44px;
+  padding: 6px;
+}
+#quality[aria-expanded='true'] span {
+  position: absolute;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#quality[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#quality-list {
+  max-height: 308px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding-right: 48px;
+}
+#quality-list button[aria-pressed='true'] {
+  background: linear-gradient(145deg, #fff3, #ffffff12);
+  box-shadow:
+    inset 0 1px 1px #fff5,
+    inset 0 -1px 1px #fff2;
+}
+#quality-list button[aria-pressed='true']::after {
+  content: '✓';
+}
+@media (prefers-reduced-motion: no-preference) {
+  #quality-list:not([hidden]) {
+    animation: unfold 0.32s cubic-bezier(0.15, 0.8, 0.24, 1);
+  }
+}
+@keyframes unfold {
+  from {
+    max-height: 44px;
+    opacity: 0.5;
+  }
+  to {
+    max-height: 308px;
+    opacity: 1;
+  }
+}

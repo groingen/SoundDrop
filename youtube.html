@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SoundDrop · YouTube</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="youtube.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="icons/48.png" width="32" height="32" alt="" />sounddrop</div>
+    </header>
+    <main>
+      <h1>YouTube</h1>
+      <form id="yt-form">
+        <label for="yt-url">Ссылка на видео</label>
+        <div class="input-wrap">
+          <input id="yt-url" type="url" placeholder="https://www.youtube.com/watch?v=…" required />
+        </div>
+        <button class="primary" id="inspect" type="submit">Проверить ссылку</button>
+      </form>
+      <section id="formats" hidden>
+        <img id="preview" referrerpolicy="no-referrer" alt="" hidden />
+        <h2 id="yt-title"></h2>
+        <label for="quality">Качество видео со звуком</label>
+        <div class="quality-box">
+          <button type="button" id="quality" aria-expanded="false" aria-controls="quality-list">
+            <span></span>
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M10 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div id="quality-list" role="group" aria-label="Качество видео" hidden></div>
+        </div>
+        <p id="size"></p>
+        <button id="yt-download" class="primary">Скачать видео ↓</button>
+      </section>
+      <section id="progress" hidden aria-live="polite">
+        <p id="yt-status"></p>
+        <progress id="yt-bar" max="100" value="0"></progress>
+        <button id="yt-cancel">Отменить</button>
+        <button id="yt-show" hidden>Показать файл ↗</button>
+      </section>
+      <p id="yt-error" role="alert" hidden></p>
+      <button id="yt-verify" hidden type="button">Открыть ролик на YouTube</button>
+    </main>
+    <script type="module" src="youtube-page.js"></script>
+    <script type="module" src="glass.js"></script>
+  </body>
+</html>

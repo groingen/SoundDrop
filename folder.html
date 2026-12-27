@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SoundDrop · Папка сохранения</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="youtube.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="icons/48.png" width="32" height="32" alt="" />sounddrop</div>
+    </header>
+    <main>
+      <h1>Папка для музыки</h1>
+      <p>
+        Выбери папку SoundDrop в домашней папке Mac. В окне выбора нажми
+        <kbd>⌘⇧G</kbd>
+        и вставь
+        <code>~/SoundDrop</code>
+        .
+      </p>
+      <p>Каждый плейлист будет сохранён в отдельной папке с его названием.</p>
+      <p id="folder-message" aria-live="polite"></p>
+      <button class="primary" id="choose" type="button">Выбрать папку</button>
+      <p><button id="restore" type="button" hidden>Разрешить запись снова</button></p>
+      <p><button id="reset" type="button" hidden>Использовать загрузки Chrome</button></p>
+    </main>
+    <script type="module" src="folder-page.js"></script>
+    <script type="module" src="glass.js"></script>
+  </body>
+</html>
